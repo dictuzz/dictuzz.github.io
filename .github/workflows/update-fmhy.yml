@@ -14,9 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       should_update: ${{ steps.check.outputs.should_update }}
+      latest_sha: ${{ steps.fetch.outputs.latest_sha }}
+      cache_hit: ${{ steps.cache_check.outputs.cache-hit }}
     steps:
-      - name: Check FMHY latest commit
-        id: check
+      - name: Fetch FMHY latest commit
+        id: fetch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -24,26 +26,36 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GH_TOKEN" \
             "https://api.github.com/repos/fmhy/edit/commits?per_page=1" \
-            | jq -r '.[0].sha // empty')
+            | jq -r '.[0].sha // empty' || true)
+          echo "latest_sha=$LATEST_SHA" >> "$GITHUB_OUTPUT"
+          echo "Latest FMHY commit: ${LATEST_SHA:-<unavailable>}"
 
-          if [ -z "$LATEST_SHA" ]; then
+      - name: Check synced SHA cache
+        id: cache_check
+        if: steps.fetch.outputs.latest_sha != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/fmhy-synced-sha
+          key: fmhy-synced-${{ steps.fetch.outputs.latest_sha }}
+
+      - name: Decide whether to sync
+        id: check
+        run: |
+          LATEST_SHA="${{ steps.fetch.outputs.latest_sha }}"
+          CACHE_HIT="${{ steps.cache_check.outputs.cache-hit }}"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "🔄 Manual dispatch requested, will sync"
+            echo "should_update=true" >> "$GITHUB_OUTPUT"
+          elif [ -z "$LATEST_SHA" ]; then
             echo "⚠️ Could not fetch FMHY latest commit, proceeding with update anyway"
             echo "should_update=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          echo "Latest FMHY commit: $LATEST_SHA"
-
-          LAST_SYNCED="${{ vars.FMHY_LAST_SYNCED_SHA }}"
-          echo "Last synced commit:  ${LAST_SYNCED:-<none>}"
-
-          if [ "$LATEST_SHA" = "$LAST_SYNCED" ]; then
-            echo "✅ Already up-to-date, skipping sync"
+          elif [ "$CACHE_HIT" = "true" ]; then
+            echo "✅ Commit $LATEST_SHA already synced, skipping update"
             echo "should_update=false" >> "$GITHUB_OUTPUT"
           else
-            echo "🔄 New changes detected, will sync"
+            echo "🔄 New upstream changes detected ($LATEST_SHA), will sync"
             echo "should_update=true" >> "$GITHUB_OUTPUT"
-            echo "latest_sha=$LATEST_SHA" >> "$GITHUB_OUTPUT"
           fi
 
   update-content:
@@ -53,7 +65,6 @@ jobs:
 
     permissions:
       contents: write
-      actions: write
 
     steps:
       - name: Checkout repository
@@ -104,27 +115,15 @@ jobs:
           commit_user_email: 41898282+github-actions[bot]@users.noreply.github.com
           commit_author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
 
-      - name: Store synced commit SHA
-        if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prepare synced commit SHA marker
+        if: success() && needs.check-upstream.outputs.latest_sha != '' && needs.check-upstream.outputs.cache_hit != 'true'
         run: |
-          LATEST_SHA=$(curl -sf \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/fmhy/edit/commits?per_page=1" \
-            | jq -r '.[0].sha // empty')
+          echo "${{ needs.check-upstream.outputs.latest_sha }}" > "${{ runner.temp }}/fmhy-synced-sha"
 
-          if [ -n "$LATEST_SHA" ]; then
-            curl -sf -X PATCH \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/variables/FMHY_LAST_SYNCED_SHA" \
-              -d "{\"value\":\"$LATEST_SHA\"}" \
-            || curl -sf -X POST \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/variables" \
-              -d "{\"name\":\"FMHY_LAST_SYNCED_SHA\",\"value\":\"$LATEST_SHA\"}"
-            echo "✅ Stored synced SHA: $LATEST_SHA"
-          fi
+      - name: Cache synced commit SHA
+        if: success() && needs.check-upstream.outputs.latest_sha != '' && needs.check-upstream.outputs.cache_hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/fmhy-synced-sha
+          key: fmhy-synced-${{ needs.check-upstream.outputs.latest_sha }}

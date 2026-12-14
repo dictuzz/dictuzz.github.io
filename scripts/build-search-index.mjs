@@ -6,8 +6,11 @@ const DIR = fileURLToPath(new URL('../resources/', import.meta.url));
 const OUT = fileURLToPath(new URL('../content/resources/search-index.json', import.meta.url));
 
 const EXCLUDE = new Set(['index.html', 'search.html', 'beginners-guide.html']);
+const NON_TOPIC_HTML = new Set(['index.html', 'search.html']);
 
-const files = readdirSync(DIR).filter(f => f.endsWith('.html') && !EXCLUDE.has(f)).sort();
+const allHtmlFiles = readdirSync(DIR).filter(f => f.endsWith('.html')).sort();
+const VALID_SLUGS = new Set(allHtmlFiles.filter(f => !NON_TOPIC_HTML.has(f)).map(f => f.replace('.html', '')));
+const files = allHtmlFiles.filter(f => !EXCLUDE.has(f));
 
 const entries = [];
 
@@ -92,12 +95,18 @@ function parseLi(html, liClass, category, slug, section, subsection, sectionId, 
     .trim()
     .slice(0, 250);
 
-  if (url && url.startsWith('/') && !url.startsWith('/resources/')) {
-    const match = url.match(/^\/([^/#]+)(?:(\/)?|(#.*)?)$/);
-    if (match) {
+  if (url) {
+    url = url.replace(/^(?:ttps|htps|htts|htpps):\/\//i, 'https://');
+  }
+
+  if (url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/resources/')) {
+    const match = url.match(/^\/([^/#?]+)(?:\/)?(#.*)?$/);
+    if (match && VALID_SLUGS.has(match[1])) {
       const topic = match[1];
-      const frag = match[3] || '';
+      const frag = match[2] || '';
       url = `/resources/${topic}.html${frag}`;
+    } else {
+      url = `https://fmhy.net${url}`;
     }
   }
 
