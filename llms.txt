@@ -1,24 +1,38 @@
 # dictuzz — Benedictus Richard Ricardo
 
-dictuzz.me is the professional portfolio and contact site of Benedictus Richard Ricardo, a Route-to-Market Analyst based in Bandung, Indonesia. His work focuses on route-to-market planning, reporting automation, operational governance, process design, and live operations.
+> Official personal website, multilingual resume, and operational case studies of **Benedictus Richard Ricardo** (`dictuzz`), a Route-to-Market Analyst based in Bandung, Indonesia specializing in territory planning, reporting automation, KPI governance, and operational systems.
 
-## Professional profile
-- Name: Benedictus Richard Ricardo
-- Professional title: Route-to-Market Analyst
-- Location: Bandung, Indonesia
-- Website: https://dictuzz.me
+## Canonical Identity
+- Full Name: Benedictus Richard Ricardo
+- Handle / Brand: dictuzz
+- Role: Route-to-Market Analyst (Analis Route-to-Market)
+- Location: Bandung, West Java, Indonesia
+- Education: Universitas Terbuka (https://www.ut.ac.id/)
+- Official Website: https://dictuzz.me/
 - Email: contact@dictuzz.me
 - LinkedIn: https://linkedin.com/in/dictuzz
 - GitHub: https://github.com/dictuzz
+- Kaggle: https://www.kaggle.com/dictuzz
 
-## Selected work
-- Reporting automation: A shared Excel workflow for finance, sales, and operations that reduced recurring manual reporting by more than 12 hours per week.
-- KPI governance: Operating routines and accountability structures for a 34-member student council across 10 divisions.
-- Event operations: Coordination for live events with more than 1,000 attendees.
-- Technical readiness: Equipment maintenance and training support for field operations.
+## Core Expertise & Technical Stack
+- Route-to-Market (RTM) planning, territory & coverage planning, call frequency management, and fleet planning
+- Reporting automation and workflow standardization (SQL, Python, Microsoft Excel / VBA, Power BI, Looker Studio, DBeaver, QGIS)
+- Operational governance, KPI framework design, SOP development, risk & fraud control, and live-event operations
+- Languages: Indonesian (Native), Sundanese (Native), English (Intermediate B1), German (Goethe-Zertifikat B1; B2 coursework), Javanese (Intermediate)
 
-## Pages
-- Homepage and links: https://dictuzz.me/
-- Resume: https://dictuzz.me/resume/
-- Portfolio and case studies: https://dictuzz.me/portfolio/
-- Resources: https://dictuzz.me/resources/
+## Key Case Studies & Measurable Outcomes
+- **Reporting Automation (12+ hrs/week saved)**: Built a shared Excel reporting workflow unifying finance, sales, and operations at Home Digital Indonesia, cutting over 12 hours of manual work weekly — https://dictuzz.me/portfolio/cases/automation-mandate/
+- **KPI Governance (34 members, 10 divisions)**: Established KPIs and structured review routines for a 34-member student council coordinating across 10 divisions and 12 partner schools — https://dictuzz.me/portfolio/cases/kpi-governance-record/
+- **Large-Scale Live Event Operations (1,000+ attendees)**: Led stage and backstage execution for live events serving more than 1,000 attendees — https://dictuzz.me/portfolio/cases/large-scale-event-ops/
+- **Technical Readiness & Field Operations (4+ years)**: Supported technical rescue training and equipment readiness at Vertical Rescue Indonesia — https://dictuzz.me/portfolio/cases/vertical-rescue-ops/
+
+## Canonical Pages
+- Home & FAQ: https://dictuzz.me/
+- Resume (English): https://dictuzz.me/resume/
+- Resume (Bahasa Indonesia): https://dictuzz.me/resume/id/
+- Lebenslauf (Deutsch): https://dictuzz.me/resume/de/
+- Portfolio (English): https://dictuzz.me/portfolio/
+- Portofolio (Bahasa Indonesia): https://dictuzz.me/portfolio/id/
+- Portfolio (Deutsch): https://dictuzz.me/portfolio/de/
+- Curated Resources Hub: https://dictuzz.me/resources/
+- Site Terms: https://dictuzz.me/terms/

@@ -75,6 +75,12 @@ export function updateResumeSeo(siteConfig, content, lang) {
     document.querySelector('meta[name="twitter:image:alt"]')?.setAttribute('content', imageAlt);
     document.querySelector('meta[name="twitter:creator"]')?.setAttribute('content', siteConfig.seo.twitterCreator || '');
 
+    const homeUrl = toAbsoluteUrl(siteConfig.site.siteUrl, '/');
+    const websiteId = `${siteConfig.site.siteUrl}/#website`;
+    const canonicalSameAs = (siteConfig.socials || [])
+        .filter((entry) => entry?.url && entry.id !== 'discord')
+        .map((entry) => entry.url);
+
     const graph = [
         {
             '@context': 'https://schema.org',
@@ -83,7 +89,7 @@ export function updateResumeSeo(siteConfig, content, lang) {
             name: siteConfig.profile.name,
             alternateName: [siteConfig.profile.handle, `${siteConfig.profile.name} ${siteConfig.profile.handle}`],
             jobTitle: content.strings.hero.role,
-            url: resumeUrl,
+            url: homeUrl,
             image: toAbsoluteUrl(siteConfig.site.siteUrl, siteConfig.profile.image.portrait),
             email: siteConfig.contact.email,
             address: {
@@ -91,7 +97,7 @@ export function updateResumeSeo(siteConfig, content, lang) {
                 addressLocality: siteConfig.profile.location.city,
                 addressCountry: siteConfig.profile.location.countryCode
             },
-            sameAs: siteConfig.socials.map((entry) => entry.url).concat(siteConfig.contact.whatsappUrl),
+            sameAs: canonicalSameAs,
             knowsAbout: [
                 ...normalizeEntries(content.collections.skills.strategic).map((entry) => entry.name),
                 ...normalizeEntries(content.collections.skills.operational).map((entry) => entry.name),
@@ -115,6 +121,7 @@ export function updateResumeSeo(siteConfig, content, lang) {
             inLanguage: lang,
             description,
             mainEntity: { '@id': personId },
+            isPartOf: { '@id': websiteId },
             hasPart: sections
         }
     ];

@@ -472,6 +472,8 @@ def render_landing(text: str, data: dict, lang: str) -> str:
         "description": landing["metaDescription"],
         "inLanguage": lang,
         "url": SITE_URL + landing_path(lang),
+        "isPartOf": {"@id": SITE_URL + "/#website"},
+        "author": {"@id": SITE_URL + "/#person"},
         "mainEntity": {
             "@type": "ItemList",
             "numberOfItems": len(item_list),
@@ -480,6 +482,7 @@ def render_landing(text: str, data: dict, lang: str) -> str:
         "hasPart": [
             {"@type": "Article", "name": entry["name"], "url": entry["url"]}
             for entry in item_list
+            if entry["url"].startswith(SITE_URL)
         ],
     }
     return replace_raw(text, "data-jsonld", json_ld(payload))
@@ -624,20 +627,28 @@ def render_case(text: str, data: dict, slug: str, lang: str) -> str:
         "headline": case["title"],
         "description": case["metaDescription"],
         "inLanguage": lang,
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": SITE_URL + case_path(slug, lang),
+        },
+        "image": SITE_URL + (case.get("image") or "/og-image.png"),
+        "datePublished": "2026-03-01",
+        "dateModified": "2026-12-14",
         "author": {
             "@type": "Person",
+            "@id": SITE_URL + "/#person",
             "name": "Benedictus Richard Ricardo",
             "url": SITE_URL + "/",
         },
         "publisher": {
             "@type": "Person",
+            "@id": SITE_URL + "/#person",
             "name": "Benedictus Richard Ricardo",
             "url": SITE_URL + "/",
         },
+        "isPartOf": {"@id": SITE_URL + "/#website"},
         "url": SITE_URL + case_path(slug, lang),
     }
-    if case.get("image"):
-        payload["image"] = SITE_URL + case["image"]
     return replace_raw(text, "data-jsonld", json_ld(payload))
 
 

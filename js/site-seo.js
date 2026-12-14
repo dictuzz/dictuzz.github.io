@@ -45,35 +45,72 @@ export function applyManagedPageMetadata(siteConfig, pageKey, overrides = {}) {
     setMetaAttribute('meta[name="twitter:creator"]', 'content', siteConfig.seo.twitterCreator || '');
 }
 
+export const HOME_FAQ_ITEMS = [
+    {
+        question: 'Who is Benedictus Richard Ricardo (dictuzz)?',
+        answer: 'Benedictus Richard Ricardo, known online as dictuzz, is a Route-to-Market Analyst based in Bandung, Indonesia. He focuses on route-to-market planning, reporting automation, operational governance, and cross-functional workflow design.'
+    },
+    {
+        question: 'What skills and tools does Benedictus Richard Ricardo specialize in?',
+        answer: 'His core capabilities cover territory and coverage planning, KPI governance, SOP standardization, and reporting automation using SQL, Python, Microsoft Excel/VBA, Power BI, Looker Studio, and QGIS.'
+    },
+    {
+        question: 'What measurable results has he delivered?',
+        answer: 'Notable outcomes include a shared reporting workflow across finance, sales, and operations that saved 12+ hours per week, KPI governance for a 34-member council across 10 divisions, and live-event operations serving 1,000+ attendees.'
+    },
+    {
+        question: 'Where can I view his resume, case studies, or get in touch?',
+        answer: 'His full multilingual CV (English, Indonesian, and German) is available at dictuzz.me/resume/, selected case studies are hosted at dictuzz.me/portfolio/, and direct inquiries can be sent to contact@dictuzz.me or via LinkedIn.'
+    }
+];
+
+export function getCanonicalProfileUrls(siteConfig) {
+    const excludedIds = new Set(['discord']);
+    return (siteConfig.socials || [])
+        .filter((entry) => entry?.url && !excludedIds.has(entry.id))
+        .map((entry) => entry.url);
+}
+
 export function buildHomeStructuredData(siteConfig) {
     const homeUrl = toAbsoluteUrl(siteConfig.site.siteUrl, '/');
     const personId = `${homeUrl}#person`;
+    const websiteId = `${homeUrl}#website`;
+
+    const person = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        '@id': personId,
+        name: siteConfig.profile.name,
+        alternateName: [siteConfig.profile.handle, `${siteConfig.profile.name} ${siteConfig.profile.handle}`],
+        jobTitle: siteConfig.profile.title,
+        description: siteConfig.profile.longDescription,
+        url: homeUrl,
+        image: toAbsoluteUrl(siteConfig.site.siteUrl, siteConfig.profile.image.portrait),
+        email: siteConfig.contact.email,
+        nationality: 'Indonesian',
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: siteConfig.profile.location.city,
+            addressCountry: siteConfig.profile.location.countryCode
+        },
+        sameAs: getCanonicalProfileUrls(siteConfig),
+        knowsAbout: siteConfig.profile.knowsAbout
+    };
+
+    if (siteConfig.profile.alumniOf?.name) {
+        person.alumniOf = {
+            '@type': 'CollegeOrUniversity',
+            name: siteConfig.profile.alumniOf.name,
+            url: siteConfig.profile.alumniOf.url
+        };
+    }
 
     return [
-        {
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            '@id': personId,
-            name: siteConfig.profile.name,
-            alternateName: [siteConfig.profile.handle, `${siteConfig.profile.name} ${siteConfig.profile.handle}`],
-            jobTitle: siteConfig.profile.title,
-            description: siteConfig.profile.longDescription,
-            url: homeUrl,
-            image: toAbsoluteUrl(siteConfig.site.siteUrl, siteConfig.profile.image.portrait),
-            email: siteConfig.contact.email,
-            nationality: 'Indonesian',
-            address: {
-                '@type': 'PostalAddress',
-                addressLocality: siteConfig.profile.location.city,
-                addressCountry: siteConfig.profile.location.countryCode
-            },
-            sameAs: siteConfig.socials.map((entry) => entry.url).concat(siteConfig.contact.whatsappUrl),
-            knowsAbout: siteConfig.profile.knowsAbout
-        },
+        person,
         {
             '@context': 'https://schema.org',
             '@type': 'WebSite',
-            '@id': `${homeUrl}#website`,
+            '@id': websiteId,
             name: siteConfig.site.name,
             alternateName: siteConfig.profile.name,
             url: homeUrl,
@@ -92,8 +129,25 @@ export function buildHomeStructuredData(siteConfig) {
                 '@id': personId
             },
             isPartOf: {
-                '@id': `${homeUrl}#website`
+                '@id': websiteId
             }
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            '@id': `${homeUrl}#faq`,
+            url: homeUrl,
+            isPartOf: {
+                '@id': websiteId
+            },
+            mainEntity: HOME_FAQ_ITEMS.map((item) => ({
+                '@type': 'Question',
+                name: item.question,
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: item.answer
+                }
+            }))
         }
     ];
 }

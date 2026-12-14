@@ -607,12 +607,16 @@ function injectJsonLd(data) {
       description: data.landing.metaDescription,
       inLanguage: state.lang,
       url: localizedPageUrl(),
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      author: { '@id': `${siteUrl}/#person` },
       mainEntity: {
         '@type': 'ItemList',
         numberOfItems: itemList.length,
         itemListElement: itemList
       },
-      hasPart: itemList.map((i) => ({ '@type': 'Article', name: i.name, url: i.url }))
+      hasPart: itemList
+        .filter((i) => i.url.startsWith(siteUrl))
+        .map((i) => ({ '@type': 'Article', name: i.name, url: i.url }))
     };
   } else if (state.pageType === 'case') {
     const c = data.cases?.[state.caseSlug];
@@ -623,21 +627,28 @@ function injectJsonLd(data) {
         headline: c.title,
         description: c.metaDescription,
         inLanguage: state.lang,
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': localizedPageUrl()
+        },
+        image: absoluteUrl(c.image || '/og-image.png'),
+        datePublished: '2026-03-01',
+        dateModified: '2026-12-14',
         author: {
           '@type': 'Person',
+          '@id': `${siteUrl}/#person`,
           name: state.siteConfig?.profile?.name || 'Benedictus Richard Ricardo',
           url: `${siteUrl}/`
         },
         publisher: {
           '@type': 'Person',
+          '@id': `${siteUrl}/#person`,
           name: state.siteConfig?.profile?.name || 'Benedictus Richard Ricardo',
           url: `${siteUrl}/`
         },
+        isPartOf: { '@id': `${siteUrl}/#website` },
         url: localizedPageUrl()
       };
-      if (c.image) {
-        payload.image = absoluteUrl(c.image);
-      }
     }
   }
   if (payload) {

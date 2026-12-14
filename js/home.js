@@ -8,7 +8,7 @@ import {
     applyManagedPageMetadata,
     applyStructuredData,
     buildHomeStructuredData
-} from './site-seo.js?v=v3';
+} from './site-seo.js?v=v4';
 import {
     applyGlobalFooter,
     renderDirectoryUnavailableMarkup,
@@ -117,7 +117,7 @@ function applyHomepageIdentity(siteConfig, homeContent) {
 
     if (brand) brand.textContent = siteConfig?.site?.name || 'dictuzz';
     if (title) title.textContent = siteConfig?.profile?.name || 'Benedictus Richard Ricardo';
-    if (subtitle) subtitle.textContent = 'Portfolio · Resume · Resources';
+    if (subtitle) subtitle.textContent = `${siteConfig?.profile?.title || 'Route-to-Market Analyst'} · Portfolio · Resume`;
     if (statusLabel && homeContent?.hero?.status) statusLabel.textContent = homeContent.hero.status;
     if (avatar && siteConfig?.profile?.name) avatar.setAttribute('alt', siteConfig.profile.name);
 

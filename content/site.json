@@ -29,10 +29,15 @@
     },
     "knowsAbout": [
       "Route-to-market planning",
+      "Territory and coverage planning",
+      "Reporting automation",
       "Workflow automation",
       "Operational governance",
+      "KPI governance",
       "Process design",
-      "Reporting automation",
+      "SQL",
+      "Python",
+      "Microsoft Excel and VBA",
       "Live operations"
     ]
   },
@@ -117,9 +122,9 @@
     "pages": {
       "home": {
         "path": "/",
-        "title": "dictuzz",
-        "shareTitle": "dictuzz | Benedictus Richard Ricardo",
-        "description": "Benedictus Richard Ricardo is a Route-to-Market Analyst focused on reporting automation, operational governance, and process design. Explore selected work and experience.",
+        "title": "Benedictus Richard Ricardo (dictuzz) | Route-to-Market Analyst",
+        "shareTitle": "Benedictus Richard Ricardo (dictuzz) | Route-to-Market Analyst",
+        "description": "Benedictus Richard Ricardo (dictuzz) is a Route-to-Market Analyst in Bandung specializing in reporting automation, KPI governance, and operational systems.",
         "ogType": "website"
       },
       "resume": {
